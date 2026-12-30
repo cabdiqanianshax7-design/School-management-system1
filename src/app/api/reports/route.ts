@@ -36,7 +36,7 @@ export const GET = withAuth(async (_user, request) => {
 
   const settings = await prisma.settings.findUnique({ where: { id: 1 } });
   const school = {
-    name: settings?.schoolName ?? "Northbridge Academy",
+    name: settings?.schoolName ?? "Ilays Academy",
     tagline: settings?.tagline ?? "Excellence in Learning",
     address: settings?.address ?? "",
     phone: settings?.phone ?? "",

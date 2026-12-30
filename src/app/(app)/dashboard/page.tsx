@@ -98,7 +98,7 @@ export default async function DashboardPage() {
               Good to see you, {user.name.split(" ")[0]}
             </h1>
             <p className="mt-1.5 max-w-xl text-sm text-slate-300">
-              Here&apos;s what&apos;s happening at {settings?.schoolName ?? "Northbridge Academy"} today.
+              Here&apos;s what&apos;s happening at {settings?.schoolName ?? "Ilays Academy"} today.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

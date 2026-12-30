@@ -27,7 +27,7 @@ export default async function ExamsPage() {
       students={students}
       results={results}
       classes={classes}
-      schoolName={settings?.schoolName ?? "Northbridge Academy"}
+      schoolName={settings?.schoolName ?? "Ilays Academy"}
       defaultTerm={settings?.currentTerm ?? "Term 1"}
       defaultAcademicYear={settings?.academicYear ?? "2026-2027"}
       canEdit={user.role === "ADMIN" || user.role === "TEACHER"}

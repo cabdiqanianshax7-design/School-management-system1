@@ -12,7 +12,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
     <ToastProvider>
       <AppShell
         user={{ id: user.id, name: user.name, email: user.email, role: user.role }}
-        schoolName={settings?.schoolName ?? "Northbridge Academy"}
+        schoolName={settings?.schoolName ?? "Ilays Academy"}
         academicYear={settings?.academicYear ?? "2026-2027"}
       >
         {children}

@@ -67,11 +67,11 @@ async function main() {
   await prisma.settings.create({
     data: {
       id: 1,
-      schoolName: "Northbridge Academy",
+      schoolName: "Ilays Academy",
       tagline: "Excellence in Learning",
       address: "12 Maple Avenue, Springfield",
       phone: "+1 (555) 201-4400",
-      email: "office@northbridge.edu",
+      email: "office@ilays.edu",
       academicYear: "2026-2027",
       currentTerm: "Term 1",
       currency: "$",
@@ -104,14 +104,14 @@ async function main() {
   });
 
   const teacherSpecs = [
-    { employeeCode: "TCH-1001", name: "Sarah Bennett", email: "s.bennett@northbridge.edu", specialization: "Mathematics", phone: "+1 (555) 201-4411", userId: teacherUser.id },
-    { employeeCode: "TCH-1002", name: "James Carter", email: "j.carter@northbridge.edu", specialization: "English Literature", phone: "+1 (555) 201-4412" },
-    { employeeCode: "TCH-1003", name: "Amina Yusuf", email: "a.yusuf@northbridge.edu", specialization: "Biology & Chemistry", phone: "+1 (555) 201-4413" },
-    { employeeCode: "TCH-1004", name: "Robert Keller", email: "r.keller@northbridge.edu", specialization: "History & Civics", phone: "+1 (555) 201-4414" },
-    { employeeCode: "TCH-1005", name: "Priya Sharma", email: "p.sharma@northbridge.edu", specialization: "Computer Science", phone: "+1 (555) 201-4415" },
-    { employeeCode: "TCH-1006", name: "Hassan Abdi", email: "h.abdi@northbridge.edu", specialization: "Physics", phone: "+1 (555) 201-4416" },
-    { employeeCode: "TCH-1007", name: "Emily Walsh", email: "e.walsh@northbridge.edu", specialization: "Early Years", phone: "+1 (555) 201-4417", status: "ON_LEAVE" },
-    { employeeCode: "TCH-1008", name: "Grace Rivera", email: "g.rivera@northbridge.edu", specialization: "Art & Design", phone: "+1 (555) 201-4418" },
+    { employeeCode: "TCH-1001", name: "Sarah Bennett", email: "s.bennett@ilays.edu", specialization: "Mathematics", phone: "+1 (555) 201-4411", userId: teacherUser.id },
+    { employeeCode: "TCH-1002", name: "James Carter", email: "j.carter@ilays.edu", specialization: "English Literature", phone: "+1 (555) 201-4412" },
+    { employeeCode: "TCH-1003", name: "Amina Yusuf", email: "a.yusuf@ilays.edu", specialization: "Biology & Chemistry", phone: "+1 (555) 201-4413" },
+    { employeeCode: "TCH-1004", name: "Robert Keller", email: "r.keller@ilays.edu", specialization: "History & Civics", phone: "+1 (555) 201-4414" },
+    { employeeCode: "TCH-1005", name: "Priya Sharma", email: "p.sharma@ilays.edu", specialization: "Computer Science", phone: "+1 (555) 201-4415" },
+    { employeeCode: "TCH-1006", name: "Hassan Abdi", email: "h.abdi@ilays.edu", specialization: "Physics", phone: "+1 (555) 201-4416" },
+    { employeeCode: "TCH-1007", name: "Emily Walsh", email: "e.walsh@ilays.edu", specialization: "Early Years", phone: "+1 (555) 201-4417", status: "ON_LEAVE" },
+    { employeeCode: "TCH-1008", name: "Grace Rivera", email: "g.rivera@ilays.edu", specialization: "Art & Design", phone: "+1 (555) 201-4418" },
   ];
   const teachers = [];
   for (const t of teacherSpecs) {
@@ -161,7 +161,7 @@ async function main() {
         lastName,
         gender,
         dateOfBirth: `${2007 + (i % 5)}-${String(1 + (i % 12)).padStart(2, "0")}-${String(1 + (i % 27)).padStart(2, "0")}`,
-        email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${i}@student.northbridge.edu`,
+        email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${i}@student.ilays.edu`,
         phone: `+1 (555) 3${String(100 + i).padStart(3, "0")}-${String(1000 + i).padStart(4, "0")}`,
         guardianName: GUARDIANS[i % GUARDIANS.length],
         guardianPhone: `+1 (555) 7${String(200 + i).padStart(3, "0")}-${String(2000 + i).padStart(4, "0")}`,

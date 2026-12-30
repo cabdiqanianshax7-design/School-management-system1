@@ -1,4 +1,4 @@
-# Northbridge Academy — School Management System
+# Ilays Academy — School Management System
 
 A full-stack, role-based school management web app built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **Prisma**, and **SQLite**.
 

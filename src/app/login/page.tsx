@@ -12,7 +12,7 @@ export default async function LoginPage() {
   if (user?.active) redirect("/dashboard");
 
   const settings = await prisma.settings.findUnique({ where: { id: 1 } });
-  const schoolName = settings?.schoolName ?? "Northbridge Academy";
+  const schoolName = settings?.schoolName ?? "Ilays Academy";
   const tagline = settings?.tagline ?? "Excellence in Learning";
 
   const highlights = [

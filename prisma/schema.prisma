@@ -9,11 +9,11 @@ datasource db {
 
 model Settings {
   id            Int      @id @default(1)
-  schoolName    String   @default("Northbridge Academy")
+  schoolName    String   @default("Ilays Academy")
   tagline       String   @default("Excellence in Learning")
   address       String   @default("12 Maple Avenue, Springfield")
   phone         String   @default("+1 (555) 201-4400")
-  email         String   @default("office@northbridge.edu")
+  email         String   @default("office@ilays.edu")
   academicYear  String   @default("2026-2027")
   currentTerm   String   @default("Term 1")
   currency      String   @default("$")

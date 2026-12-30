@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
 
 export const SESSION_COOKIE = "sms_session";
-const SECRET = process.env.SESSION_SECRET || "northbridge-dev-secret-do-not-use-in-prod";
+const SECRET = process.env.SESSION_SECRET || "ilays-dev-secret-do-not-use-in-prod";
 const SESSION_DAYS = 7;
 
 export type SessionUser = {

@@ -54,7 +54,7 @@ export default async function ReportCardPage({ params }: { params: Promise<{ id:
       <Card className="print-sheet mx-auto max-w-4xl overflow-hidden p-8 print:max-w-none print:border-0 print:p-0 print:shadow-none">
         {/* Letterhead */}
         <div className="border-b-2 border-brand-600 pb-5 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{settings?.schoolName ?? "Northbridge Academy"}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{settings?.schoolName ?? "Ilays Academy"}</h1>
           <p className="mt-0.5 text-sm text-slate-500">{settings?.tagline}</p>
           <p className="mt-2 text-xs text-slate-500">
             {[settings?.address, settings?.phone, settings?.email].filter(Boolean).join(" · ")}

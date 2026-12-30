@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   return (
     <SettingsClient
       settings={{
-        schoolName: settings?.schoolName ?? "Northbridge Academy",
+        schoolName: settings?.schoolName ?? "Ilays Academy",
         tagline: settings?.tagline ?? "",
         address: settings?.address ?? "",
         phone: settings?.phone ?? "",
