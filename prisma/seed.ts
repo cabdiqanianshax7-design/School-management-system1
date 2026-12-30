@@ -182,11 +182,10 @@ async function main() {
     });
   }
 
-  // Student portal accounts — each student sees only their own results
+  // Student portal accounts — every student sees only their own results
   const demoStudent = students.find((s) => s.status === "ACTIVE")!;
   const studentPassword = hashPassword("Student@123");
   for (const student of students) {
-    if (student.status !== "ACTIVE") continue;
     const email = student.id === demoStudent.id ? "student@school.edu" : student.email;
     if (!email) continue;
     const user = await prisma.user.create({
@@ -211,7 +210,6 @@ async function main() {
   dates.reverse();
   for (const date of dates) {
     for (const student of students) {
-      if (student.status !== "ACTIVE") continue;
       const r = rand();
       const status = r < 0.86 ? "PRESENT" : r < 0.94 ? "LATE" : r < 0.98 ? "ABSENT" : "EXCUSED";
       await prisma.attendanceRecord.create({
@@ -236,7 +234,6 @@ async function main() {
       data: { ...spec, academicYear: "2026-2027" },
     });
     for (const student of students) {
-      if (student.status !== "ACTIVE") continue;
       for (const subj of subjectByClass[student.classId!]) {
         const marks = Math.round(42 + rand() * 56);
         const grade = marks >= 90 ? "A" : marks >= 80 ? "B" : marks >= 70 ? "C" : marks >= 60 ? "D" : marks >= 50 ? "E" : "F";

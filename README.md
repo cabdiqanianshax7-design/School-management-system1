@@ -54,7 +54,7 @@ Set `COOKIE_SECURE="true"` in `.env` when serving over HTTPS in production, and 
 | Accountant | `accountant@school.edu` | `Accountant@123` |
 | Student | `student@school.edu` | `Student@123` |
 
-Student accounts are linked to their `Student` record (each seeded active student has a portal account using their student email and password `Student@123`). After signing in, students land on **My Results** and can view/print **only their own exam results** — all other pages and API endpoints return a redirect or `403`.
+Every student has a portal account linked to their `Student` record (default password `Student@123`). They can sign in with their **full name**, **student email**, or **admission number** (e.g. `ADM-2601`). After signing in, students land on **My Results** and can view/print **only their own exam results** — all other pages and API endpoints return a redirect or `403`.
 
 ## Useful commands
 

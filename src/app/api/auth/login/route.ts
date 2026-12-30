@@ -4,16 +4,36 @@ import { setSessionCookie, verifyPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
-  email: z.string().email("Enter a valid email address"),
+  identifier: z.string().trim().min(1, "Enter your username, email or admission number").optional(),
+  email: z.string().trim().min(1).optional(),
   password: z.string().min(1, "Password is required"),
 });
+
+/** Find a user by email, student name, or admission number (case-insensitive). */
+async function findUser(identifier: string) {
+  const norm = identifier.toLowerCase();
+  const users = await prisma.user.findMany({
+    include: { student: { select: { admissionNo: true } } },
+  });
+  const byEmail = users.filter((u) => u.email.toLowerCase() === norm);
+  if (byEmail.length === 1) return byEmail[0];
+  if (byEmail.length > 1) return null;
+  const byAdmission = users.filter((u) => u.student?.admissionNo.toLowerCase() === norm);
+  if (byAdmission.length === 1) return byAdmission[0];
+  if (byAdmission.length > 1) return null;
+  const byName = users.filter((u) => u.name.toLowerCase() === norm);
+  if (byName.length === 1) return byName[0];
+  return null;
+}
 
 export async function POST(request: Request) {
   try {
     const body = schema.parse(await request.json());
-    const user = await prisma.user.findUnique({ where: { email: body.email.toLowerCase().trim() } });
+    const identifier = body.identifier || body.email || "";
+    if (!identifier) return fail("Enter your username, email or admission number", 400);
+    const user = await findUser(identifier);
     if (!user || !user.active || !verifyPassword(body.password, user.passwordHash)) {
-      return fail("Invalid email or password", 401);
+      return fail("Invalid username/email or password", 401);
     }
     await setSessionCookie(user.id);
     await logActivity(user, "LOGIN", "User", `${user.name} signed in`);

@@ -30,20 +30,25 @@ export const GET = withAuth(async () => {
 export const POST = withAuth(["ADMIN"], async (user, request) => {
   const data = schema.parse(await request.json());
   const student = await prisma.student.create({ data });
-  // Provision a student portal account (sees only their own results) when an email is supplied.
-  if (data.email && data.status === "ACTIVE") {
+  // Provision a student portal account for every new student (sees only their own results).
+  const loginEmail =
+    data.email.toLowerCase().trim() ||
+    `${student.admissionNo.toLowerCase().replace(/[^a-z0-9]/g, "")}@student.ilays.edu`;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = attempt === 0 ? loginEmail : `${attempt}-${loginEmail}`;
     try {
       const studentUser = await prisma.user.create({
         data: {
           name: `${data.firstName} ${data.lastName}`,
-          email: data.email.toLowerCase().trim(),
+          email: candidate,
           passwordHash: hashPassword("Student@123"),
           role: "STUDENT",
         },
       });
       await prisma.student.update({ where: { id: student.id }, data: { userId: studentUser.id } });
+      break;
     } catch {
-      // Email already belongs to another account; student record remains valid.
+      // Email taken; try a unique variant.
     }
   }
   if (data.classId) {

@@ -15,7 +15,7 @@ const DEMO_ACCOUNTS = [
 export function LoginForm() {
   const router = useRouter();
   const toast = useToast();
-  const [email, setEmail] = useState("admin@school.edu");
+  const [identifier, setIdentifier] = useState("admin@school.edu");
   const [password, setPassword] = useState("Admin@123");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,7 +24,7 @@ export function LoginForm() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await apiRequest<{ user?: { role?: string } }>("/api/auth/login", "POST", { email, password });
+      const res = await apiRequest<{ user?: { role?: string } }>("/api/auth/login", "POST", { identifier, password });
       toast.success("Welcome back!");
       router.push(res.user?.role === "STUDENT" ? "/my-results" : "/dashboard");
       router.refresh();
@@ -48,16 +48,16 @@ export function LoginForm() {
 
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="label-base">Email address</label>
+          <label className="label-base">Username, email or admission number</label>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@school.edu"
+              type="text"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="Student name, email or ADM-2601"
               required
-              autoComplete="email"
+              autoComplete="username"
               className="pl-9"
             />
           </div>
@@ -98,11 +98,11 @@ export function LoginForm() {
               key={acc.email}
               type="button"
               onClick={() => {
-                setEmail(acc.email);
+                setIdentifier(acc.email);
                 setPassword(acc.password);
               }}
               className={`rounded-lg border px-2.5 py-2 text-left text-xs transition-colors ${
-                email === acc.email
+                identifier === acc.email
                   ? "border-brand-300 bg-brand-50 text-brand-800"
                   : "border-slate-200 bg-white text-slate-700 hover:border-brand-200"
               }`}
@@ -112,6 +112,10 @@ export function LoginForm() {
             </button>
           ))}
         </div>
+        <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+          Students: sign in with your <strong>full name</strong>, <strong>email</strong>, or{" "}
+          <strong>admission number</strong> and password <code>Student@123</code> to view only your own results.
+        </p>
       </div>
     </div>
   );
