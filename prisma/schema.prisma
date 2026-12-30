@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Settings {
+  id            Int      @id @default(1)
+  schoolName    String   @default("Northbridge Academy")
+  tagline       String   @default("Excellence in Learning")
+  address       String   @default("12 Maple Avenue, Springfield")
+  phone         String   @default("+1 (555) 201-4400")
+  email         String   @default("office@northbridge.edu")
+  academicYear  String   @default("2026-2027")
+  currentTerm   String   @default("Term 1")
+  currency      String   @default("$")
+  updatedAt     DateTime @updatedAt
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         String        @default("ADMIN") // ADMIN | TEACHER | ACCOUNTANT
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  teacher      Teacher?
+  attendance   AttendanceRecord[] @relation("MarkedBy")
+  payments     Payment[]     @relation("ReceivedBy")
+  activity     ActivityLog[]
+}
+
+model Teacher {
+  id             String     @id @default(cuid())
+  employeeCode   String     @unique
+  userId         String?    @unique
+  user           User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name           String
+  email          String
+  phone          String     @default("")
+  specialization String     @default("General Studies")
+  joiningDate    String     @default("")
+  status         String     @default("ACTIVE") // ACTIVE | ON_LEAVE | INACTIVE
+  createdAt      DateTime   @default(now())
+  classes        ClassRoom[] @relation("ClassTeacher")
+  subjects       Subject[]
+}
+
+model ClassRoom {
+  id             String      @id @default(cuid())
+  name           String      // e.g. "Grade 10"
+  section        String      // e.g. "A"
+  gradeLevel     Int         @default(1)
+  capacity       Int         @default(30)
+  academicYear   String      @default("2026-2027")
+  classTeacherId String?
+  classTeacher   Teacher?    @relation("ClassTeacher", fields: [classTeacherId], references: [id], onDelete: SetNull)
+  createdAt      DateTime    @default(now())
+  students       Student[]
+  enrollments    Enrollment[]
+  subjects       Subject[]
+  attendance     AttendanceRecord[]
+  exams          Exam[]
+  feePlans       FeePlan[]
+
+  @@unique([name, section, academicYear])
+  @@map("classes")
+}
+
+model Subject {
+  id        String    @id @default(cuid())
+  name      String
+  code      String    @unique
+  classId   String?
+  classRef  ClassRoom? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  teacherId String?
+  teacher   Teacher?   @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  results   Result[]
+}
+
+model Student {
+  id            String      @id @default(cuid())
+  admissionNo   String      @unique
+  firstName     String
+  lastName      String
+  gender        String      @default("Other") // Male | Female | Other
+  dateOfBirth   String      @default("")
+  email         String      @default("")
+  phone         String      @default("")
+  guardianName  String
+  guardianPhone String
+  address       String      @default("")
+  admissionDate String      @default("")
+  status        String      @default("ACTIVE") // ACTIVE | INACTIVE | GRADUATED
+  classId       String?
+  classRef      ClassRoom?  @relation(fields: [classId], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
+  enrollments   Enrollment[]
+  attendance    AttendanceRecord[]
+  results       Result[]
+  invoices      Invoice[]
+  payments      Payment[]
+}
+
+model Enrollment {
+  id           String    @id @default(cuid())
+  studentId    String
+  student      Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId      String
+  classRef     ClassRoom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  academicYear String
+  term         String
+  status       String    @default("ACTIVE")
+  enrolledAt   DateTime  @default(now())
+
+  @@unique([studentId, classId, academicYear, term])
+}
+
+model AttendanceRecord {
+  id        String    @id @default(cuid())
+  studentId String
+  student   Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId   String
+  classRef  ClassRoom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  date      String    // YYYY-MM-DD
+  status    String    // PRESENT | ABSENT | LATE | EXCUSED
+  remarks   String    @default("")
+  markedById String?
+  markedBy  User?     @relation("MarkedBy", fields: [markedById], references: [id], onDelete: SetNull)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([studentId, date])
+}
+
+model Exam {
+  id           String    @id @default(cuid())
+  name         String
+  term         String    @default("Term 1")
+  academicYear String    @default("2026-2027")
+  date         String    @default("")
+  maxMarks     Int       @default(100)
+  classId      String?
+  classRef     ClassRoom? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  results      Result[]
+}
+
+model Result {
+  id        String   @id @default(cuid())
+  examId    String
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  marks     Float
+  grade     String   @default("")
+  remarks   String   @default("")
+  updatedAt DateTime @updatedAt
+
+  @@unique([examId, studentId, subjectId])
+}
+
+model FeePlan {
+  id           String    @id @default(cuid())
+  name         String
+  classId      String?
+  classRef     ClassRoom? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  amount       Float
+  term         String    @default("Term 1")
+  academicYear String    @default("2026-2027")
+  dueDate      String    @default("")
+  createdAt    DateTime  @default(now())
+  invoices     Invoice[]
+}
+
+model Invoice {
+  id          String    @id @default(cuid())
+  invoiceNo   String    @unique
+  studentId   String
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  feePlanId   String?
+  feePlan     FeePlan?  @relation(fields: [feePlanId], references: [id], onDelete: SetNull)
+  title       String
+  amount      Float
+  paidAmount  Float     @default(0)
+  dueDate     String    @default("")
+  status      String    @default("PENDING") // PENDING | PARTIAL | PAID | OVERDUE
+  createdAt   DateTime  @default(now())
+  payments    Payment[]
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amount      Float
+  method      String   @default("Cash") // Cash | Bank Transfer | Card | Mobile Money
+  reference   String   @default("")
+  paidAt      DateTime @default(now())
+  receivedById String?
+  receivedBy  User?    @relation("ReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String   // CREATE | UPDATE | DELETE | PAYMENT | LOGIN
+  entity      String   // Student, Teacher, Invoice...
+  description String
+  createdAt   DateTime @default(now())
+}

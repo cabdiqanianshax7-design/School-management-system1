@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+*.db
+*.db-journal
+.env
+.env.local
+.DS_Store
+next-env.d.ts
+hotel-management-system/
+k-sms/
