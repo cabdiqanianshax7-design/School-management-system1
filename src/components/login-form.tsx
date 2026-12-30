@@ -9,6 +9,7 @@ const DEMO_ACCOUNTS = [
   { label: "Administrator", email: "admin@school.edu", password: "Admin@123" },
   { label: "Teacher", email: "teacher@school.edu", password: "Teacher@123" },
   { label: "Accountant", email: "accountant@school.edu", password: "Accountant@123" },
+  { label: "Student", email: "student@school.edu", password: "Student@123" },
 ];
 
 export function LoginForm() {
@@ -23,9 +24,9 @@ export function LoginForm() {
     e.preventDefault();
     setLoading(true);
     try {
-      await apiRequest("/api/auth/login", "POST", { email, password });
+      const res = await apiRequest<{ user?: { role?: string } }>("/api/auth/login", "POST", { email, password });
       toast.success("Welcome back!");
-      router.push("/dashboard");
+      router.push(res.user?.role === "STUDENT" ? "/my-results" : "/dashboard");
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign in failed");

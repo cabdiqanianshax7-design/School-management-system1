@@ -87,4 +87,5 @@ export const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Administrator",
   TEACHER: "Teacher",
   ACCOUNTANT: "Accountant",
+  STUDENT: "Student",
 };

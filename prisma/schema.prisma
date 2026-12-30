@@ -25,10 +25,11 @@ model User {
   name         String
   email        String        @unique
   passwordHash String
-  role         String        @default("ADMIN") // ADMIN | TEACHER | ACCOUNTANT
+  role         String        @default("ADMIN") // ADMIN | TEACHER | ACCOUNTANT | STUDENT
   active       Boolean       @default(true)
   createdAt    DateTime      @default(now())
   teacher      Teacher?
+  student      Student?
   attendance   AttendanceRecord[] @relation("MarkedBy")
   payments     Payment[]     @relation("ReceivedBy")
   activity     ActivityLog[]
@@ -84,6 +85,8 @@ model Subject {
 
 model Student {
   id            String      @id @default(cuid())
+  userId        String?     @unique
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   admissionNo   String      @unique
   firstName     String
   lastName      String

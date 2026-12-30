@@ -182,6 +182,24 @@ async function main() {
     });
   }
 
+  // Student portal accounts — each student sees only their own results
+  const demoStudent = students.find((s) => s.status === "ACTIVE")!;
+  const studentPassword = hashPassword("Student@123");
+  for (const student of students) {
+    if (student.status !== "ACTIVE") continue;
+    const email = student.id === demoStudent.id ? "student@school.edu" : student.email;
+    if (!email) continue;
+    const user = await prisma.user.create({
+      data: {
+        name: `${student.firstName} ${student.lastName}`,
+        email,
+        passwordHash: studentPassword,
+        role: "STUDENT",
+      },
+    });
+    await prisma.student.update({ where: { id: student.id }, data: { userId: user.id } });
+  }
+
   // Attendance for last 12 weekdays
   const dates: string[] = [];
   const cursor = new Date();
@@ -304,6 +322,7 @@ async function main() {
   console.log("  Admin:      admin@school.edu / Admin@123");
   console.log("  Teacher:    teacher@school.edu / Teacher@123");
   console.log("  Accountant: accountant@school.edu / Accountant@123");
+  console.log("  Student:    student@school.edu / Student@123");
   console.log(`  ${students.length} students, ${teachers.length} teachers, ${classes.length} classes`);
 }
 

@@ -329,6 +329,7 @@ export function SettingsClient({
                 <option value="ADMIN">Administrator</option>
                 <option value="TEACHER">Teacher</option>
                 <option value="ACCOUNTANT">Accountant</option>
+                <option value="STUDENT">Student (own results only)</option>
               </Select>
             </Field>
             {editingUser ? (

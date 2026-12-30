@@ -42,6 +42,10 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/settings", label: "Settings", icon: Settings, roles: ["ADMIN"] },
 ];
 
+const STUDENT_NAV: NavItem[] = [
+  { href: "/my-results", label: "My Results", icon: ClipboardList },
+];
+
 const NOTIFICATIONS = [
   { title: "New student registered", time: "10 min ago", tone: "bg-emerald-100 text-emerald-700" },
   { title: "Attendance marked for Grade 10", time: "45 min ago", tone: "bg-sky-100 text-sky-700" },
@@ -89,13 +93,17 @@ export function AppShell({
     setMobileOpen(false);
   }, [pathname]);
 
-  const visibleItems = NAV_ITEMS.filter((i) => !i.roles || i.roles.includes(user.role));
+  const isStudent = user.role === "STUDENT";
+  const visibleItems = isStudent
+    ? STUDENT_NAV
+    : NAV_ITEMS.filter((i) => !i.roles || i.roles.includes(user.role));
   const matchedItems = search.trim()
     ? visibleItems.filter((i) => i.label.toLowerCase().includes(search.trim().toLowerCase()))
     : [];
 
   const activeLabel =
-    visibleItems.find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))?.label ?? "Dashboard";
+    visibleItems.find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))?.label ??
+    (isStudent ? "My Results" : "Dashboard");
 
   async function logout() {
     setLoggingOut(true);
@@ -210,6 +218,7 @@ export function AppShell({
             >
               <Menu className="h-5 w-5" />
             </button>
+            {!isStudent && (
             <div className="relative hidden md:block">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -249,9 +258,11 @@ export function AppShell({
                 </div>
               )}
             </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {!isStudent && (
             <div className="relative">
               <button
                 onClick={() => {
@@ -284,6 +295,7 @@ export function AppShell({
                 </>
               )}
             </div>
+            )}
 
             <div className="relative">
               <button

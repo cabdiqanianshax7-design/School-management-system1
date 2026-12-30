@@ -21,6 +21,10 @@ export function withAuth(rolesOrHandler: string[] | Handler, maybeHandler?: Hand
   return async (request: Request, context?: unknown): Promise<Response> => {
     const user = await getSessionUser();
     if (!user || !user.active) return fail("Authentication required", 401);
+    // Student accounts may only use endpoints explicitly allowing STUDENT (their own results).
+    if (user.role === "STUDENT" && (!roles || !roles.includes("STUDENT"))) {
+      return fail("You do not have permission for this action", 403);
+    }
     if (roles && !roles.includes(user.role)) return fail("You do not have permission for this action", 403);
     if (!handler) return ok({ user });
     try {

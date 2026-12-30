@@ -87,11 +87,50 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   });
 }
 
-export async function requirePageUser(allowedRoles?: string[]): Promise<SessionUser> {
+export async function requirePageUser(
+  allowedRoles?: string[],
+  options?: { allowStudent?: boolean }
+): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user || !user.active) redirect("/login");
-  if (allowedRoles && !allowedRoles.includes(user.role)) redirect("/dashboard");
+  if (user.role === "STUDENT" && !allowedRoles?.includes("STUDENT") && !options?.allowStudent) {
+    redirect("/my-results");
+  }
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    redirect(user.role === "STUDENT" ? "/my-results" : "/dashboard");
+  }
   return user;
+}
+
+/** Returns the Student record id linked to this user account, if any. */
+export async function linkedStudentId(userId: string): Promise<string | null> {
+  const student = await prisma.student.findUnique({
+    where: { userId },
+    select: { id: true },
+  });
+  return student?.id ?? null;
+}
+
+/** Links a STUDENT user account to their Student record by email, or unique full name. */
+export async function linkStudentAccount(userId: string, email: string, name: string): Promise<void> {
+  const byEmail = await prisma.student.findFirst({
+    where: { email: { equals: email } },
+    select: { id: true, userId: true },
+  });
+  if (byEmail && !byEmail.userId) {
+    await prisma.student.update({ where: { id: byEmail.id }, data: { userId } });
+    return;
+  }
+  const [firstName, ...rest] = name.trim().split(/\s+/);
+  const lastName = rest.join(" ");
+  if (!firstName || !lastName) return;
+  const matches = await prisma.student.findMany({
+    where: { firstName: { equals: firstName }, lastName: { equals: lastName }, userId: null },
+    select: { id: true },
+  });
+  if (matches.length === 1) {
+    await prisma.student.update({ where: { id: matches[0].id }, data: { userId } });
+  }
 }
 
 

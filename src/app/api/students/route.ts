@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { academicContext, logActivity, ok, withAuth } from "@/lib/api";
+import { hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
@@ -29,6 +30,22 @@ export const GET = withAuth(async () => {
 export const POST = withAuth(["ADMIN"], async (user, request) => {
   const data = schema.parse(await request.json());
   const student = await prisma.student.create({ data });
+  // Provision a student portal account (sees only their own results) when an email is supplied.
+  if (data.email && data.status === "ACTIVE") {
+    try {
+      const studentUser = await prisma.user.create({
+        data: {
+          name: `${data.firstName} ${data.lastName}`,
+          email: data.email.toLowerCase().trim(),
+          passwordHash: hashPassword("Student@123"),
+          role: "STUDENT",
+        },
+      });
+      await prisma.student.update({ where: { id: student.id }, data: { userId: studentUser.id } });
+    } catch {
+      // Email already belongs to another account; student record remains valid.
+    }
+  }
   if (data.classId) {
     const ctx = await academicContext();
     await prisma.enrollment

@@ -55,6 +55,9 @@ export const DELETE = withAuth(["ADMIN"], async (user, _request, ctx) => {
   const existing = await prisma.student.findUnique({ where: { id } });
   if (!existing) return fail("Student not found", 404);
   await prisma.student.delete({ where: { id } });
+  if (existing.userId) {
+    await prisma.user.deleteMany({ where: { id: existing.userId, role: "STUDENT" } });
+  }
   await logActivity(user, "DELETE", "Student", `Removed ${existing.firstName} ${existing.lastName}`);
   return ok({ success: true });
 });

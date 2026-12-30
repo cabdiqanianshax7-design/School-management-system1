@@ -6,7 +6,7 @@ import { AppShell } from "@/components/shell";
 export const dynamic = "force-dynamic";
 
 export default async function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
-  const user = await requirePageUser();
+  const user = await requirePageUser(undefined, { allowStudent: true });
   const settings = await prisma.settings.findUnique({ where: { id: 1 } });
   return (
     <ToastProvider>

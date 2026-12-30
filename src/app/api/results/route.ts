@@ -1,7 +1,29 @@
 import { z } from "zod";
 import { fail, logActivity, ok, withAuth } from "@/lib/api";
+import { linkedStudentId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { gradeForMarks } from "@/lib/utils";
+
+export const GET = withAuth(["STUDENT", "ADMIN", "TEACHER"], async (user, request) => {
+  const url = new URL(request.url);
+  const studentId = user.role === "STUDENT" ? await linkedStudentId(user.id) : url.searchParams.get("studentId") || undefined;
+  if (user.role === "STUDENT" && !studentId) {
+    return fail("No student record is linked to this account", 403);
+  }
+  const examId = url.searchParams.get("examId") || undefined;
+  const results = await prisma.result.findMany({
+    where: {
+      ...(studentId ? { studentId } : {}),
+      ...(examId ? { examId } : {}),
+    },
+    include: {
+      exam: { select: { id: true, name: true, term: true, academicYear: true, date: true, maxMarks: true } },
+      subject: { select: { id: true, name: true, code: true } },
+    },
+    orderBy: [{ exam: { date: "desc" } }, { subject: { name: "asc" } }],
+  });
+  return ok(results);
+});
 
 const schema = z.object({
   examId: z.string().min(1, "Select an exam"),

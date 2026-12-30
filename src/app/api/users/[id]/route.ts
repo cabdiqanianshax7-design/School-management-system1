@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword, linkStudentAccount } from "@/lib/auth";
 import { fail, logActivity, ok, withAuth } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
   name: z.string().trim().min(2).optional(),
-  role: z.enum(["ADMIN", "TEACHER", "ACCOUNTANT"]).optional(),
+  role: z.enum(["ADMIN", "TEACHER", "ACCOUNTANT", "STUDENT"]).optional(),
   active: z.boolean().optional(),
   password: z.string().min(6).optional(),
 });
@@ -21,6 +21,13 @@ export const PATCH = withAuth(["ADMIN"], async (user, request, ctx) => {
     data: { ...data, ...(password ? { passwordHash: hashPassword(password) } : {}) },
     select: { id: true, name: true, email: true, role: true, active: true, createdAt: true },
   });
+  if (data.role) {
+    if (data.role === "STUDENT") {
+      await linkStudentAccount(updated.id, updated.email, updated.name);
+    } else {
+      await prisma.student.updateMany({ where: { userId: updated.id }, data: { userId: null } });
+    }
+  }
   await logActivity(user, "UPDATE", "User", `Updated account for ${updated.name}`);
   return ok(updated);
 });
