@@ -60,9 +60,9 @@ function SidebarWaves() {
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <path d="M0,150 C70,100 140,210 260,130 L260,260 L0,260 Z" fill="#0f5c43" opacity="0.55" />
-      <path d="M0,185 C90,130 160,235 260,170 L260,260 L0,260 Z" fill="#147252" opacity="0.55" />
-      <path d="M0,220 C80,185 170,255 260,205 L260,260 L0,260 Z" fill="#1b8a62" opacity="0.45" />
+      <path d="M0,150 C70,100 140,210 260,130 L260,260 L0,260 Z" fill="#124887" opacity="0.55" />
+      <path d="M0,185 C90,130 160,235 260,170 L260,260 L0,260 Z" fill="#1757a6" opacity="0.55" />
+      <path d="M0,220 C80,185 170,255 260,205 L260,260 L0,260 Z" fill="#1d6ac4" opacity="0.45" />
     </svg>
   );
 }
@@ -118,19 +118,19 @@ export function AppShell({
   }
 
   const sidebar = (
-    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#063a2a] via-[#074633] to-[#052f23] text-emerald-50">
+    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#0b2e63] via-[#0f3d82] to-[#08224b] text-blue-50">
       <SidebarWaves />
       <div className="relative z-10 flex h-20 items-center gap-3 border-b border-white/10 px-5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-emerald-950/40">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-lg shadow-blue-950/40">
           <GraduationCap className="h-6 w-6" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-bold leading-tight text-white">School Management System</p>
-          <p className="mt-0.5 truncate text-[10.5px] text-emerald-200/80">Smart Education. Better Future.</p>
+          <p className="mt-0.5 truncate text-[10.5px] text-blue-200/80">Smart Education. Better Future.</p>
         </div>
         <button
           onClick={() => setMobileOpen(false)}
-          className="rounded-lg p-1.5 text-emerald-200 hover:bg-white/10 lg:hidden"
+          className="rounded-lg p-1.5 text-blue-200 hover:bg-white/10 lg:hidden"
           aria-label="Close menu"
         >
           <X className="h-5 w-5" />
@@ -149,11 +149,11 @@ export function AppShell({
               title={item.label}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                 active
-                  ? "bg-brand-500 text-white shadow-lg shadow-brand-950/30"
-                  : "text-emerald-100/80 hover:bg-white/10 hover:text-white"
+                  ? "bg-blue-600 text-white shadow-lg shadow-blue-950/30"
+                  : "text-blue-100/80 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-white" : "text-emerald-300"}`} />
+              <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-white" : "text-blue-300"}`} />
               <span className="truncate">{item.label}</span>
             </Link>
           );
@@ -165,14 +165,14 @@ export function AppShell({
           <Avatar name={user.name} size="sm" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-white">{user.name}</p>
-            <p className="truncate text-[10.5px] text-emerald-200/80">{ROLE_LABELS[user.role] ?? user.role}</p>
+            <p className="truncate text-[10.5px] text-blue-200/80">{ROLE_LABELS[user.role] ?? user.role}</p>
           </div>
           <button
             onClick={logout}
             disabled={loggingOut}
             title="Logout"
             aria-label="Logout"
-            className="rounded-lg p-1.5 text-emerald-100 hover:bg-rose-500/80 hover:text-white"
+            className="rounded-lg p-1.5 text-blue-100 hover:bg-rose-500/80 hover:text-white"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -195,7 +195,7 @@ export function AppShell({
       {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-emerald-950/60" onClick={() => setMobileOpen(false)} />
+          <div className="absolute inset-0 bg-blue-950/60" onClick={() => setMobileOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-[260px] shadow-2xl">{sidebar}</aside>
         </div>
       )}
