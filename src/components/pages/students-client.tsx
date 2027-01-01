@@ -63,11 +63,15 @@ export function StudentsClient({
   classes,
   canEdit,
   openNew = false,
+  initialEditId,
+  initialDeleteId,
 }: {
   students: StudentRow[];
   classes: ClassOption[];
   canEdit: boolean;
   openNew?: boolean;
+  initialEditId?: string;
+  initialDeleteId?: string;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -82,12 +86,24 @@ export function StudentsClient({
   const [deleteBusy, setDeleteBusy] = useState(false);
 
   useEffect(() => {
-    if (openNew && canEdit) {
+    if (!canEdit) return;
+    if (initialDeleteId) {
+      const target = students.find((s) => s.id === initialDeleteId);
+      if (target) setDeleting(target);
+      router.replace("/students", { scroll: false });
+    } else if (initialEditId) {
+      const target = students.find((s) => s.id === initialEditId);
+      if (target) openEdit(target);
+      router.replace("/students", { scroll: false });
+    } else if (openNew) {
       setEditing(null);
       setForm({ ...EMPTY_FORM });
       setModalOpen(true);
+      router.replace("/students", { scroll: false });
     }
-  }, [openNew, canEdit]);
+    // Only react to the initial URL intent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openNew, initialEditId, initialDeleteId, canEdit, router]);
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();

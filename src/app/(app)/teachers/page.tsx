@@ -4,8 +4,9 @@ import { TeachersClient } from "@/components/pages/teachers-client";
 
 export const dynamic = "force-dynamic";
 
-export default async function TeachersPage() {
+export default async function TeachersPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const user = await requirePageUser();
+  const params = await searchParams;
   const teachers = await prisma.teacher.findMany({
     include: {
       classes: { select: { id: true, name: true, section: true } },
@@ -13,5 +14,5 @@ export default async function TeachersPage() {
     },
     orderBy: { name: "asc" },
   });
-  return <TeachersClient teachers={teachers} canEdit={user.role === "ADMIN"} />;
+  return <TeachersClient teachers={teachers} canEdit={user.role === "ADMIN"} openNew={params.new === "1"} />;
 }

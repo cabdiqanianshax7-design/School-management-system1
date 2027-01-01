@@ -4,7 +4,11 @@ import { StudentsClient } from "@/components/pages/students-client";
 
 export const dynamic = "force-dynamic";
 
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+export default async function StudentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ new?: string; edit?: string; delete?: string }>;
+}) {
   const user = await requirePageUser();
   const params = await searchParams;
   const [students, classes] = await Promise.all([
@@ -17,6 +21,8 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
       classes={classes}
       canEdit={user.role === "ADMIN"}
       openNew={params.new === "1"}
+      initialEditId={params.edit}
+      initialDeleteId={params.delete}
     />
   );
 }

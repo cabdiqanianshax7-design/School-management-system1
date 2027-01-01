@@ -4,8 +4,9 @@ import { ClassesClient } from "@/components/pages/classes-client";
 
 export const dynamic = "force-dynamic";
 
-export default async function ClassesPage() {
+export default async function ClassesPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const user = await requirePageUser();
+  const params = await searchParams;
   const [classes, subjects, teachers] = await Promise.all([
     prisma.classRoom.findMany({
       include: {
@@ -23,5 +24,13 @@ export default async function ClassesPage() {
     }),
     prisma.teacher.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
-  return <ClassesClient classes={classes} subjects={subjects} teachers={teachers} canEdit={user.role === "ADMIN"} />;
+  return (
+    <ClassesClient
+      classes={classes}
+      subjects={subjects}
+      teachers={teachers}
+      canEdit={user.role === "ADMIN"}
+      openNew={params.new === "1"}
+    />
+  );
 }

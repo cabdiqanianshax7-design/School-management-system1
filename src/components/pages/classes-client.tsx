@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2, School, BookOpen } from "lucide-react";
 import {
@@ -49,11 +49,13 @@ export function ClassesClient({
   subjects,
   teachers,
   canEdit,
+  openNew = false,
 }: {
   classes: ClassRow[];
   subjects: SubjectRow[];
   teachers: TeacherOption[];
   canEdit: boolean;
+  openNew?: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -70,6 +72,17 @@ export function ClassesClient({
   const [subjectModal, setSubjectModal] = useState(false);
   const [editingSubject, setEditingSubject] = useState<SubjectRow | null>(null);
   const [subjectForm, setSubjectForm] = useState({ name: "", code: "", classId: "", teacherId: "" });
+
+  useEffect(() => {
+    if (openNew && canEdit) {
+      setTab("classes");
+      setEditingClass(null);
+      setClassForm({ name: "", section: "", gradeLevel: 9, capacity: 30, classTeacherId: "" });
+      setClassModal(true);
+      router.replace("/classes", { scroll: false });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openNew, canEdit, router]);
 
   function openClassCreate() {
     setEditingClass(null);

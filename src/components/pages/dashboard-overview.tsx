@@ -67,8 +67,8 @@ const ACTIVITIES = [
 
 const QUICK_ACTIONS = [
   { label: "Add Student", hint: "New admission", href: "/students?new=1", icon: UserPlus, bg: "from-brand-500 to-brand-600" },
-  { label: "Add Teacher", hint: "Hire staff", href: "/teachers", icon: UserCheck, bg: "from-sky-500 to-sky-600" },
-  { label: "Create Class", hint: "New section", href: "/classes", icon: School, bg: "from-amber-500 to-orange-500" },
+  { label: "Add Teacher", hint: "Hire staff", href: "/teachers?new=1", icon: UserCheck, bg: "from-sky-500 to-sky-600" },
+  { label: "Create Class", hint: "New section", href: "/classes?new=1", icon: School, bg: "from-amber-500 to-orange-500" },
   { label: "Mark Attendance", hint: "Daily register", href: "/attendance", icon: ClipboardCheck, bg: "from-violet-500 to-purple-600" },
 ];
 
@@ -370,10 +370,10 @@ export function DashboardOverview({
                         <Link href={`/students/${s.id}`} title="View" className="rounded-lg p-1.5 text-slate-400 hover:bg-brand-50 hover:text-brand-700">
                           <Eye className="h-4 w-4" />
                         </Link>
-                        <Link href="/students" title="Edit" className="rounded-lg p-1.5 text-slate-400 hover:bg-sky-50 hover:text-sky-600">
+                        <Link href={`/students?edit=${s.id}`} title="Edit" className="rounded-lg p-1.5 text-slate-400 hover:bg-sky-50 hover:text-sky-600">
                           <Pencil className="h-4 w-4" />
                         </Link>
-                        <Link href="/students" title="Delete" className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                        <Link href={`/students?delete=${s.id}`} title="Delete" className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
                           <Trash2 className="h-4 w-4" />
                         </Link>
                       </div>

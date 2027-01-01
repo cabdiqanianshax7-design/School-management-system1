@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2, UserCheck } from "lucide-react";
 import {
@@ -45,7 +45,15 @@ const EMPTY = {
   status: "ACTIVE",
 };
 
-export function TeachersClient({ teachers, canEdit }: { teachers: TeacherRow[]; canEdit: boolean }) {
+export function TeachersClient({
+  teachers,
+  canEdit,
+  openNew = false,
+}: {
+  teachers: TeacherRow[];
+  canEdit: boolean;
+  openNew?: boolean;
+}) {
   const toast = useToast();
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -56,6 +64,16 @@ export function TeachersClient({ teachers, canEdit }: { teachers: TeacherRow[]; 
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<TeacherRow | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+
+  useEffect(() => {
+    if (openNew && canEdit) {
+      setEditing(null);
+      setForm({ ...EMPTY, employeeCode: `TCH-${1000 + teachers.length + 1}` });
+      setModalOpen(true);
+      router.replace("/teachers", { scroll: false });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openNew, canEdit, router]);
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
