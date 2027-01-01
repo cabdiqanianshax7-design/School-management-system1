@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Shield, Activity, Plus, Pencil, Trash2, Save } from "lucide-react";
+import { Building2, Shield, Activity, Pencil, Trash2, Save } from "lucide-react";
 import {
   Avatar,
   Badge,
@@ -84,12 +84,6 @@ export function SettingsClient({
     }
   }
 
-  function openUserCreate() {
-    setEditingUser(null);
-    setUserForm({ name: "", email: "", password: "", role: "TEACHER", active: true });
-    setUserModal(true);
-  }
-
   function openUserEdit(u: UserRow) {
     setEditingUser(u);
     setUserForm({ name: u.name, email: u.email, password: "", role: u.role, active: u.active });
@@ -98,21 +92,17 @@ export function SettingsClient({
 
   async function saveUser(e: React.FormEvent) {
     e.preventDefault();
+    if (!editingUser) return;
     setBusy(true);
     try {
-      if (editingUser) {
-        const payload: Record<string, unknown> = {
-          name: userForm.name,
-          role: userForm.role,
-          active: userForm.active,
-        };
-        if (userForm.password) payload.password = userForm.password;
-        await apiRequest(`/api/users/${editingUser.id}`, "PATCH", payload);
-        toast.success("User updated");
-      } else {
-        await apiRequest("/api/users", "POST", userForm);
-        toast.success("User created");
-      }
+      const payload: Record<string, unknown> = {
+        name: userForm.name,
+        role: userForm.role,
+        active: userForm.active,
+      };
+      if (userForm.password) payload.password = userForm.password;
+      await apiRequest(`/api/users/${editingUser.id}`, "PATCH", payload);
+      toast.success("User updated");
       setUserModal(false);
       router.refresh();
     } catch (err) {
@@ -235,7 +225,7 @@ export function SettingsClient({
               <p className="text-sm font-medium text-slate-800">Portal Accounts</p>
               <p className="text-xs text-slate-500">Admins manage everything · Teachers manage attendance & marks · Accountants manage fees</p>
             </div>
-            <Button onClick={openUserCreate}><Plus className="h-4 w-4" /> Add User</Button>
+
           </div>
           <TableWrap>
             <table className="w-full">
@@ -315,13 +305,13 @@ export function SettingsClient({
         </Card>
       )}
 
-      <Modal open={userModal} onClose={() => setUserModal(false)} title={editingUser ? "Edit User" : "Add User Account"}>
+      <Modal open={userModal} onClose={() => setUserModal(false)} title="Edit User">
         <form onSubmit={saveUser} className="space-y-4">
           <Field label="Full Name" required>
             <Input value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} required />
           </Field>
           <Field label="Email" required>
-            <Input type="email" value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} disabled={!!editingUser} required />
+            <Input type="email" value={userForm.email} disabled required />
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Role" required>
@@ -332,27 +322,19 @@ export function SettingsClient({
                 <option value="STUDENT">Student (own results only)</option>
               </Select>
             </Field>
-            {editingUser ? (
-              <Field label="Status">
-                <Select value={String(userForm.active)} onChange={(e) => setUserForm({ ...userForm, active: e.target.value === "true" })}>
-                  <option value="true">Active</option>
-                  <option value="false">Inactive</option>
-                </Select>
-              </Field>
-            ) : (
-              <Field label="Password" required hint="Minimum 6 characters">
-                <Input type="password" value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} minLength={6} required />
-              </Field>
-            )}
-          </div>
-          {editingUser && (
-            <Field label="New Password (optional)" hint="Leave blank to keep the current password">
-              <Input type="password" value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} minLength={6} />
+            <Field label="Status">
+              <Select value={String(userForm.active)} onChange={(e) => setUserForm({ ...userForm, active: e.target.value === "true" })}>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </Select>
             </Field>
-          )}
+          </div>
+          <Field label="New Password (optional)" hint="Leave blank to keep the current password">
+            <Input type="password" value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} minLength={6} />
+          </Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
             <Button type="button" variant="secondary" onClick={() => setUserModal(false)}>Cancel</Button>
-            <Button type="submit" loading={busy}>{editingUser ? "Save Changes" : "Create User"}</Button>
+            <Button type="submit" loading={busy}>Save Changes</Button>
           </div>
         </form>
       </Modal>
